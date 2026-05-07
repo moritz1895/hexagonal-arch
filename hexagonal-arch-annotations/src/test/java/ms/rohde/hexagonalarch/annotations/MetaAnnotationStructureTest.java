@@ -7,35 +7,45 @@ import java.lang.annotation.Annotation;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Verifies that all concrete arch annotations carry the correct meta-annotations,
- * and that the meta-annotation hierarchy itself is correctly structured.
+ * Verifies that the meta-annotation hierarchy is correctly structured and that
+ * all concrete arch annotations carry the correct meta-annotations.
+ *
+ * <p>Note: {@code @ArchType} is carried transitively via {@code @ArchComponent}
+ * and {@code @PartOfDomainModel}. Tests verify the direct composition, from which
+ * transitivity follows.
  */
 class MetaAnnotationStructureTest {
 
+    // --- Meta-annotation retention ---
+
     @Test
-    void archType_isAnnotationTypeTarget() {
-        assertThat(ArchType.class.isAnnotation()).isTrue();
-        assertThat(retentionOf(ArchType.class)).isEqualTo(java.lang.annotation.RetentionPolicy.RUNTIME);
+    void archType_hasRuntimeRetention() {
+        assertRuntimeRetention(ArchType.class);
     }
 
     @Test
-    void archComponent_isAnnotationTypeTarget() {
-        assertThat(ArchComponent.class.isAnnotation()).isTrue();
-        assertThat(retentionOf(ArchComponent.class)).isEqualTo(java.lang.annotation.RetentionPolicy.RUNTIME);
+    void archComponent_hasRuntimeRetention() {
+        assertRuntimeRetention(ArchComponent.class);
     }
 
     @Test
-    void partOfDomainModel_isAnnotationTypeTarget() {
-        assertThat(PartOfDomainModel.class.isAnnotation()).isTrue();
-        assertThat(retentionOf(PartOfDomainModel.class)).isEqualTo(java.lang.annotation.RetentionPolicy.RUNTIME);
+    void partOfDomainModel_hasRuntimeRetention() {
+        assertRuntimeRetention(PartOfDomainModel.class);
+    }
+
+    // --- @ArchComponent and @PartOfDomainModel carry @ArchType ---
+
+    @Test
+    void archComponent_isAnnotatedWithArchType() {
+        assertThat(ArchComponent.class.isAnnotationPresent(ArchType.class)).isTrue();
+    }
+
+    @Test
+    void partOfDomainModel_isAnnotatedWithArchType() {
+        assertThat(PartOfDomainModel.class.isAnnotationPresent(ArchType.class)).isTrue();
     }
 
     // --- DomainEntity ---
-
-    @Test
-    void domainEntity_isAnnotatedWithArchType() {
-        assertThat(DomainEntity.class.isAnnotationPresent(ArchType.class)).isTrue();
-    }
 
     @Test
     void domainEntity_isAnnotatedWithPartOfDomainModel() {
@@ -50,11 +60,6 @@ class MetaAnnotationStructureTest {
     // --- DomainValueObject ---
 
     @Test
-    void domainValueObject_isAnnotatedWithArchType() {
-        assertThat(DomainValueObject.class.isAnnotationPresent(ArchType.class)).isTrue();
-    }
-
-    @Test
     void domainValueObject_isAnnotatedWithPartOfDomainModel() {
         assertThat(DomainValueObject.class.isAnnotationPresent(PartOfDomainModel.class)).isTrue();
     }
@@ -67,11 +72,6 @@ class MetaAnnotationStructureTest {
     // --- DomainService ---
 
     @Test
-    void domainService_isAnnotatedWithArchType() {
-        assertThat(DomainService.class.isAnnotationPresent(ArchType.class)).isTrue();
-    }
-
-    @Test
     void domainService_isAnnotatedWithPartOfDomainModel() {
         assertThat(DomainService.class.isAnnotationPresent(PartOfDomainModel.class)).isTrue();
     }
@@ -82,11 +82,6 @@ class MetaAnnotationStructureTest {
     }
 
     // --- ApplicationService ---
-
-    @Test
-    void applicationService_isAnnotatedWithArchType() {
-        assertThat(ApplicationService.class.isAnnotationPresent(ArchType.class)).isTrue();
-    }
 
     @Test
     void applicationService_isAnnotatedWithArchComponent() {
@@ -113,11 +108,6 @@ class MetaAnnotationStructureTest {
     // --- DrivingAdapter ---
 
     @Test
-    void drivingAdapter_isAnnotatedWithArchType() {
-        assertThat(DrivingAdapter.class.isAnnotationPresent(ArchType.class)).isTrue();
-    }
-
-    @Test
     void drivingAdapter_isAnnotatedWithArchComponent() {
         assertThat(DrivingAdapter.class.isAnnotationPresent(ArchComponent.class)).isTrue();
     }
@@ -137,18 +127,13 @@ class MetaAnnotationStructureTest {
     // --- InfrastructureServiceAdapter ---
 
     @Test
-    void infrastructureServiceAdapter_isAnnotatedWithArchType() {
-        assertThat(InfrastructureServiceAdapter.class.isAnnotationPresent(ArchType.class)).isTrue();
-    }
-
-    @Test
     void infrastructureServiceAdapter_isAnnotatedWithArchComponent() {
         assertThat(InfrastructureServiceAdapter.class.isAnnotationPresent(ArchComponent.class)).isTrue();
     }
 
-    private java.lang.annotation.RetentionPolicy retentionOf(Class<? extends Annotation> annotation) {
+    private void assertRuntimeRetention(Class<? extends Annotation> annotation) {
         var retention = annotation.getAnnotation(java.lang.annotation.Retention.class);
         assertThat(retention).as("@Retention missing on %s", annotation.getSimpleName()).isNotNull();
-        return retention.value();
+        assertThat(retention.value()).isEqualTo(java.lang.annotation.RetentionPolicy.RUNTIME);
     }
 }

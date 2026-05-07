@@ -8,9 +8,6 @@ import java.lang.annotation.Target;
 
 /**
  * Meta-annotation that marks an annotation as an architectural type designator.
- * All concrete arch annotations ({@link DomainEntity}, {@link ApplicationService}, etc.)
- * carry this meta-annotation, enabling ArchUnit rules to operate on the full set
- * of typed architectural elements uniformly.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

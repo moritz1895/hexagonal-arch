@@ -8,17 +8,11 @@ import java.lang.annotation.Target;
 
 /**
  * Designates a class as an application service — orchestrates domain logic
- * and outbound port calls to fulfil a use case. Lives in the application core,
- * outside the domain model.
- *
- * <p>Application services are singleton components ({@link ArchComponent}).
- * They must not depend on driving adapters or infrastructure adapter implementations —
- * only on domain objects and port interfaces.
+ * and outbound port calls to fulfil a use case.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
-@ArchType
 @ArchComponent
 public @interface ApplicationService {
 }

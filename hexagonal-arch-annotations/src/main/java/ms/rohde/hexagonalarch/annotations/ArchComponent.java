@@ -8,18 +8,11 @@ import java.lang.annotation.Target;
 
 /**
  * Meta-annotation that marks an architectural type as a singleton component —
- * a concrete class that should be managed by a dependency injection container.
- *
- * <p>Carried by {@link DomainService}, {@link ApplicationService},
- * {@link DrivingAdapter}, and {@link InfrastructureServiceAdapter}.
- * Not carried by value objects, entities, or port interfaces, which are
- * not container-managed singletons.
- *
- * <p>The {@code hexagonal-arch-spring} module uses this meta-annotation as a
- * filter in {@code @ArchComponentScan} to register beans automatically.
+ * a concrete class intended to be managed by a dependency injection container.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.ANNOTATION_TYPE)
+@ArchType
 public @interface ArchComponent {
 }
