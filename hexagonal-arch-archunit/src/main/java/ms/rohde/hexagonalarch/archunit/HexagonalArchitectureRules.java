@@ -1,6 +1,7 @@
 package ms.rohde.hexagonalarch.archunit;
 
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchRule;
 import ms.rohde.hexagonalarch.annotations.ApplicationService;
 import ms.rohde.hexagonalarch.annotations.DrivingAdapter;
@@ -117,5 +118,48 @@ public final class HexagonalArchitectureRules {
         return classes().that().areAnnotatedWith(InfrastructureServicePort.class)
                 .should().beInterfaces()
                 .because("infrastructure service ports are contracts and must be interfaces");
+    }
+
+    /**
+     * Spring MVC controllers (classes annotated with {@code @RestController} or
+     * {@code @Controller}) must also carry {@link DrivingAdapter} to make their
+     * architectural role explicit.
+     *
+     * <p>Use this rule in projects that use Spring WebMVC so that no controller can
+     * be added without declaring it as a driving adapter.
+     */
+    public static ArchRule springMvcControllersMustBeDrivingAdapters() {
+        return classes()
+                .that(areSpringMvcControllers())
+                .should().beAnnotatedWith(DrivingAdapter.class)
+                .because("Spring MVC controllers are inbound web adapters and must declare @DrivingAdapter");
+    }
+
+    /**
+     * Spring MVC controller advice classes (annotated with {@code @ControllerAdvice} or
+     * {@code @RestControllerAdvice}) must also carry {@link DrivingAdapter}.
+     *
+     * <p>Controller advices handle cross-cutting web concerns (e.g. exception mapping)
+     * and are inbound adapters by nature.
+     */
+    public static ArchRule springControllerAdvicesMustBeDrivingAdapters() {
+        return classes()
+                .that(areSpringControllerAdvices())
+                .should().beAnnotatedWith(DrivingAdapter.class)
+                .because("Spring @ControllerAdvice classes are inbound web adapters and must declare @DrivingAdapter");
+    }
+
+    private static DescribedPredicate<JavaClass> areSpringMvcControllers() {
+        return DescribedPredicate.describe(
+                "are annotated with @RestController or @Controller",
+                cls -> cls.isAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+                        || cls.isAnnotatedWith("org.springframework.stereotype.Controller"));
+    }
+
+    private static DescribedPredicate<JavaClass> areSpringControllerAdvices() {
+        return DescribedPredicate.describe(
+                "are annotated with @ControllerAdvice or @RestControllerAdvice",
+                cls -> cls.isAnnotatedWith("org.springframework.web.bind.annotation.ControllerAdvice")
+                        || cls.isAnnotatedWith("org.springframework.web.bind.annotation.RestControllerAdvice"));
     }
 }
