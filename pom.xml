@@ -92,10 +92,13 @@
 
     <distributionManagement>
         <repository>
-            <id>github</id>
-            <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/moritz1895/hexagonal-arch</url>
+            <id>internal-releases</id>
+            <url>http://maven.home/releases</url>
         </repository>
+        <snapshotRepository>
+            <id>internal-snapshots</id>
+            <url>http://maven.home/snapshots</url>
+        </snapshotRepository>
     </distributionManagement>
 
     <build>
